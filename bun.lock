@@ -4,9 +4,6 @@
   "workspaces": {
     "": {
       "name": "@vex-v5-override/wrpc",
-      "dependencies": {
-        "zod": "^4.0.15",
-      },
       "devDependencies": {
         "@eslint/compat": "^1.2.5",
         "@eslint/js": "^9.18.0",
@@ -17,6 +14,10 @@
         "typescript": "^5.5.2",
         "typescript-eslint": "^8.20.0",
         "vitest": "^3.2.3",
+        "zod": "^4.0.15",
+      },
+      "peerDependencies": {
+        "zod": "^4.0.0",
       },
     },
   },
