@@ -1,0 +1,6 @@
+**/*.spec.ts
+eslint.config.js
+.prettierrc
+.prettierignore
+tsconfig.json
+.gitignore
