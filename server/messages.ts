@@ -8,7 +8,7 @@ export const WRPCRequestSchema = z.object({
 	id: z.string(),
 	type: z.enum(['query', 'mutation']), // ProcedureType values
 	path: z.string(),
-	input: z.unknown()
+	input: z.unknown().optional()
 });
 
 export type WRPCRequest = InferParser<typeof WRPCRequestSchema>;
@@ -19,7 +19,7 @@ export const WRPCResponseSchema = z.object({
 	result: z.discriminatedUnion('type', [
 		z.object({
 			type: z.literal('data'),
-			data: z.unknown()
+			data: z.unknown().optional()
 		}),
 		z.object({
 			type: z.literal('error'),
