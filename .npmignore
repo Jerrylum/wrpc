@@ -1,6 +1,9 @@
+client/
+server/
 **/*.spec.ts
 eslint.config.js
 .prettierrc
 .prettierignore
 tsconfig.json
+tsconfig.build.json
 .gitignore

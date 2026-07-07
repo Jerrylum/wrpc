@@ -1,26 +1,59 @@
 {
-  "name": "@judgesroom.com/wrpc",
-  "version": "0.0.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "format": "prettier --write .",
-    "check": "tsc --noEmit",
-    "lint": "prettier --check . && eslint .",
-    "test:unit": "vitest",
-    "test": "bun run test:unit -- --run"
-  },
-  "devDependencies": {
-    "@eslint/compat": "^1.2.5",
-    "@eslint/js": "^9.18.0",
-    "eslint": "^9.32.0",
-    "eslint-config-prettier": "^10.1.8",
-    "prettier": "^3.6.2",
-    "typescript": "^5.5.2",
-    "typescript-eslint": "^8.20.0",
-		"vitest": "^3.2.3"
-  },
-  "dependencies": {
-    "zod": "^4.0.15"
-  }
+	"name": "@jerrylum/wrpc",
+	"version": "1.0.0",
+	"description": "Typed WebSocket RPC for client↔server and server→client calls",
+	"license": "GPL-3.0-or-later",
+	"type": "module",
+	"sideEffects": false,
+	"exports": {
+		"./client": {
+			"types": "./dist/client/index.d.ts",
+			"default": "./dist/client/index.js"
+		},
+		"./server": {
+			"types": "./dist/server/index.d.ts",
+			"default": "./dist/server/index.js"
+		}
+	},
+	"files": [
+		"dist",
+		"README.md",
+		"LICENSE"
+	],
+	"publishConfig": {
+		"access": "public"
+	},
+	"scripts": {
+		"build": "tsc -p tsconfig.build.json",
+		"format": "prettier --write .",
+		"check": "tsc --noEmit",
+		"lint": "prettier --check . && eslint .",
+		"test:unit": "vitest",
+		"test": "bun run test:unit -- --run",
+		"prepublishOnly": "bun run build && bun run check && bun run test"
+	},
+	"keywords": [
+		"websocket",
+		"rpc",
+		"typescript",
+		"zod",
+		"type-safe",
+		"realtime",
+		"durable-objects"
+	],
+	"devDependencies": {
+		"@types/node": "^24.1.0",
+		"@eslint/compat": "^1.2.5",
+		"@eslint/js": "^9.18.0",
+		"eslint": "^9.32.0",
+		"eslint-config-prettier": "^10.1.8",
+		"prettier": "^3.6.2",
+		"typescript": "^5.5.2",
+		"typescript-eslint": "^8.20.0",
+		"vitest": "^3.2.3",
+		"zod": "^4.0.15"
+	},
+	"peerDependencies": {
+		"zod": "^4.0.0"
+	}
 }

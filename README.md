@@ -9,7 +9,18 @@ WRPC is a lightweight, type-safe RPC layer over WebSockets, inspired by tRPC's d
 
 ### Install
 
-This package is part of the Judges' Room monorepo and is used by the Worker and Web application.
+```bash
+npm install @jerrylum/wrpc zod
+# or
+bun add @jerrylum/wrpc zod
+```
+
+`zod` is a peer dependency (^4).
+
+Entry points:
+
+- `@jerrylum/wrpc/client` — WebSocket client, client manager, shared router types
+- `@jerrylum/wrpc/server` — WebSocket handler, connection manager, procedure builder
 
 ### Concepts
 
@@ -28,7 +39,7 @@ Define your server-side router and WebSocket handler.
 ```ts
 // server/router.ts
 import { z } from 'zod';
-import { initWRPC } from '@judgesroom.com/wrpc/server';
+import { initWRPC } from '@jerrylum/wrpc/server';
 
 // 1) Initialize WRPC root (optionally provide default meta)
 const root = initWRPC.createServer<{ userId?: string }>();
@@ -64,7 +75,7 @@ Integrate the WebSocket handler (example: Cloudflare Durable Object with hiberna
 
 ```ts
 // server/handler.ts
-import { createWebSocketHandler } from '@judgesroom.com/wrpc/server';
+import { createWebSocketHandler } from '@jerrylum/wrpc/server';
 import { appRouter } from './router';
 
 // Storage helpers for Durable Object (shape is app-defined)
@@ -104,9 +115,9 @@ Define the client router (procedures the server may call on the client), then cr
 ```ts
 // client/index.ts
 import { z } from 'zod';
-import { createWRPCClient } from '@judgesroom.com/wrpc/client';
+import { createWRPCClient } from '@jerrylum/wrpc/client';
 import type { AppRouter } from '../server/router';
-import { initWRPC } from '@judgesroom.com/wrpc/server';
+import { initWRPC } from '@jerrylum/wrpc/server';
 
 // 1) Client router (procedures the server can call on the client)
 const root = initWRPC.createClient<AppRouter>();
@@ -149,7 +160,7 @@ run();
 You can also manage a singleton client instance with the built-in manager:
 
 ```ts
-import { createClientManager } from '@judgesroom.com/wrpc/client';
+import { createClientManager } from '@jerrylum/wrpc/client';
 
 export const wrpcManager = createClientManager<AppRouter, typeof clientRouter>(
 	() => ({
@@ -226,3 +237,4 @@ type WRPCResponse =
 - Input/output validation is optional; omit `.input()`/`.output()` to skip runtime validation.
 - Server and client routers are independent and can evolve separately; only the paths actually invoked need to match.
 - The connection manager supports Cloudflare WebSocket hibernation patterns but can be adapted to other environments by implementing the required handler options.
+- On connect, the client sends `action=join` as a WebSocket query param (required by app-level handshake validation in consuming workers). Create vs join room semantics are handled by your own RPC procedures, not by that query param.
