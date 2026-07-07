@@ -1,6 +1,6 @@
 {
 	"name": "@jerrylum/wrpc",
-	"version": "1.0.1",
+	"version": "1.1.0",
 	"description": "Typed WebSocket RPC for client↔server and server→client calls",
 	"license": "GPL-3.0-or-later",
 	"type": "module",
