@@ -1,7 +1,7 @@
-import type { WRPCRequest } from '../server/messages';
-import type { AnyRouter } from '../server/router';
-import type { InferRouterContext, RouterProxy } from '../server/types';
-import type { ConnectionState } from './websocket-client';
+import type { WRPCRequest } from '../server/messages.js';
+import type { AnyRouter } from '../server/router.js';
+import type { InferRouterContext, RouterProxy } from '../server/types.js';
+import type { ConnectionState } from './websocket-client.js';
 
 /**
  * Client-specific types for WRPC

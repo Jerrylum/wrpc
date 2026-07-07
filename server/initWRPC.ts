@@ -1,7 +1,7 @@
-import { createBuilder, type ProcedureBuilder } from './procedure-builder';
-import { createRouterFactory, mergeRouters, type AnyRouter, type MergeRouters, type RouterBuilder } from './router';
-import { type RootConfig, type AnyRootTypes, type CreateRootTypes } from './root-config';
-import { type UnsetMarker } from './utils';
+import { createBuilder, type ProcedureBuilder } from './procedure-builder.js';
+import { createRouterFactory, mergeRouters, type AnyRouter, type MergeRouters, type RouterBuilder } from './router.js';
+import { type RootConfig, type AnyRootTypes, type CreateRootTypes } from './root-config.js';
+import { type UnsetMarker } from './utils.js';
 
 export interface WRPCRootObject<
 	TMeta extends object,

@@ -1,7 +1,7 @@
-import type { AnyRouter } from '../server/router';
-import { createWRPCClient } from './client-factory';
-import type { WRPCClient, ClientOptions } from './types';
-import type { WebsocketClient, ConnectionState } from './websocket-client';
+import type { AnyRouter } from '../server/router.js';
+import { createWRPCClient } from './client-factory.js';
+import type { WRPCClient, ClientOptions } from './types.js';
+import type { WebsocketClient, ConnectionState } from './websocket-client.js';
 
 /**
  * Generic client manager for WRPC connections

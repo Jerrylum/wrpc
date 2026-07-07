@@ -1,13 +1,13 @@
 import { z } from 'zod';
-import type { AnyProcedure } from '../server/procedure';
-import type { ProcedureResolver } from '../server/procedure-builder';
-import type { AnyRouter } from '../server/router';
-import type { WRPCRequest, WRPCResponse, WRPCPing, WRPCPong } from '../server/messages';
-import { parseWRPCMessage } from '../server/utils';
-import { createClientSideSession } from './session';
-import type { ClientOptions, PendingRequest } from './types';
-import type { InferRouterContext } from '../server/types';
-import type { Session } from '../server/session';
+import type { AnyProcedure } from '../server/procedure.js';
+import type { ProcedureResolver } from '../server/procedure-builder.js';
+import type { AnyRouter } from '../server/router.js';
+import type { WRPCRequest, WRPCResponse, WRPCPing, WRPCPong } from '../server/messages.js';
+import { parseWRPCMessage } from '../server/utils.js';
+import { createClientSideSession } from './session.js';
+import type { ClientOptions, PendingRequest } from './types.js';
+import type { InferRouterContext } from '../server/types.js';
+import type { Session } from '../server/session.js';
 
 // ============================================================================
 // Connection State

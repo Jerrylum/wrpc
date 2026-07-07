@@ -1,6 +1,6 @@
-import type { AnyRouter } from '../server/router';
-import { WebsocketClient } from './websocket-client';
-import type { WRPCClient, ClientOptions } from './types';
+import type { AnyRouter } from '../server/router.js';
+import { WebsocketClient } from './websocket-client.js';
+import type { WRPCClient, ClientOptions } from './types.js';
 
 /**
  * Create a type-safe WRPC client proxy

@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { z } from 'zod';
-import { createBuilder, type ProcedureResolver } from './procedure-builder';
-import type { Session } from './session';
-import type { AnyRouter } from './router';
+import { createBuilder, type ProcedureResolver } from './procedure-builder.js';
+import type { Session } from './session.js';
+import type { AnyRouter } from './router.js';
 
 describe('Procedure Builder', () => {
 	let mockSession: Session<AnyRouter>;

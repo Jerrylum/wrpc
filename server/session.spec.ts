@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createServerSideSession } from './session';
-import type { Network } from './types';
-import type { WRPCRequest, WRPCResponse } from './messages';
+import { createServerSideSession } from './session.js';
+import type { Network } from './types.js';
+import type { WRPCRequest, WRPCResponse } from './messages.js';
 
 describe('Server-side Session', () => {
 	let mockNetwork: Network;

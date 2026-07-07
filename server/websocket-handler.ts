@@ -1,14 +1,14 @@
 /**
  * WebSocket handler for WRPC, inspired by tRPC's fetchRequestHandler
  */
-import type { AnyRouter } from './router';
-import type { WRPCRequest, WRPCResponse, WRPCPong } from './messages';
-import { WRPCError, type InferRouterContext, type RouterProxy, type RouterBroadcastProxy } from './types';
-import type { AnyProcedure } from './procedure';
-import { WebSocketConnectionManager } from './connection-manager';
-import { createClientProxy, createServerSideSession, type Session } from './session';
-import { parseWRPCMessage } from './utils';
-import type { ProcedureResolver } from './procedure-builder';
+import type { AnyRouter } from './router.js';
+import type { WRPCRequest, WRPCResponse, WRPCPong } from './messages.js';
+import { WRPCError, type InferRouterContext, type RouterProxy, type RouterBroadcastProxy } from './types.js';
+import type { AnyProcedure } from './procedure.js';
+import { WebSocketConnectionManager } from './connection-manager.js';
+import { createClientProxy, createServerSideSession, type Session } from './session.js';
+import { parseWRPCMessage } from './utils.js';
+import type { ProcedureResolver } from './procedure-builder.js';
 
 export interface WebSocketHandlerOptions<TRouter extends AnyRouter> {
 	/**

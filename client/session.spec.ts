@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createClientSideSession } from './session';
-import type { WebsocketClient } from './websocket-client';
-import type { AnyRouter } from '../server';
+import { createClientSideSession } from './session.js';
+import type { WebsocketClient } from './websocket-client.js';
+import type { AnyRouter } from '../server/index.js';
 
 describe('Client-side Session', () => {
 	let mockWsClient: WebsocketClient<AnyRouter>;

@@ -1,5 +1,5 @@
-import type { AnyProcedure, InferProcedureInput, InferProcedureOutput } from './procedure';
-import type { RootConfig, RootTypes } from './root-config';
+import type { AnyProcedure, InferProcedureInput, InferProcedureOutput } from './procedure.js';
+import type { RootConfig, RootTypes } from './root-config.js';
 
 export interface RouterRecord {
 	[key: string]: AnyProcedure | RouterRecord;

@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { initWRPC, WRPCBuilder } from './initWRPC';
+import { initWRPC, WRPCBuilder } from './initWRPC.js';
 import { z } from 'zod';
 
 describe('initWRPC', () => {

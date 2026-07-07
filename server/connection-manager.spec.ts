@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { WebSocketConnectionManager } from './connection-manager';
-import type { WebSocketHandlerOptions } from './websocket-handler';
-import type { AnyRouter } from './router';
-import type { WRPCRequest, WRPCResponse } from './messages';
+import { WebSocketConnectionManager } from './connection-manager.js';
+import type { WebSocketHandlerOptions } from './websocket-handler.js';
+import type { AnyRouter } from './router.js';
+import type { WRPCRequest, WRPCResponse } from './messages.js';
 
 // Mock WebSocket
 class MockWebSocket {

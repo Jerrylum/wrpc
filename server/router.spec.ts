@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createRouterFactory, mergeRouters } from './router';
-import type { RootConfig, AnyRootTypes } from './root-config';
-import type { AnyProcedure } from './procedure';
+import { createRouterFactory, mergeRouters } from './router.js';
+import type { RootConfig, AnyRootTypes } from './root-config.js';
+import type { AnyProcedure } from './procedure.js';
 
 // Mock procedure for testing
 const createMockProcedure = (type: 'query' | 'mutation', path?: string): AnyProcedure => {

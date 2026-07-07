@@ -1,7 +1,7 @@
-import type { AnyRouter } from './router';
-import type { RouterBroadcastProxy, RouterProxy } from './types';
-import type { WRPCRequest } from './messages';
-import type { Network } from './types';
+import type { AnyRouter } from './router.js';
+import type { RouterBroadcastProxy, RouterProxy } from './types.js';
+import type { WRPCRequest } from './messages.js';
+import type { Network } from './types.js';
 
 /**
  * Session interface for server-to-client communication

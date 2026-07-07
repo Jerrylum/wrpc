@@ -1,8 +1,8 @@
-import type { AnyRouter } from './router';
-import type { WRPCRequest, WRPCResponse } from './messages';
-import type { WebSocketHandlerOptions } from './websocket-handler';
-import type { ClientData, Network } from './types';
-import { ConnectionCloseCode } from '../client';
+import type { AnyRouter } from './router.js';
+import type { WRPCRequest, WRPCResponse } from './messages.js';
+import type { WebSocketHandlerOptions } from './websocket-handler.js';
+import type { ClientData, Network } from './types.js';
+import { ConnectionCloseCode } from '../client/index.js';
 
 /**
  * Server data stored in Durable Object storage

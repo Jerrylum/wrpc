@@ -1,8 +1,15 @@
-import type { InferParser, MaybePromise, Simplify } from './types';
-import type { UnsetMarker } from './utils';
-import type { AnyMutationProcedure, AnyProcedure, AnyQueryProcedure, MutationProcedure, ProcedureType, QueryProcedure } from './procedure';
-import type { Session } from './session';
-import type { AnyRouter } from './router';
+import type { InferParser, MaybePromise, Simplify } from './types.js';
+import type { UnsetMarker } from './utils.js';
+import type {
+	AnyMutationProcedure,
+	AnyProcedure,
+	AnyQueryProcedure,
+	MutationProcedure,
+	ProcedureType,
+	QueryProcedure
+} from './procedure.js';
+import type { Session } from './session.js';
+import type { AnyRouter } from './router.js';
 import type { z } from 'zod';
 
 type IntersectIfDefined<TType, TWith> = TType extends UnsetMarker ? TWith : TWith extends UnsetMarker ? TType : Simplify<TType & TWith>;

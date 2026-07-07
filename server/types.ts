@@ -1,7 +1,7 @@
 import type z from 'zod';
-import type { AnyProcedure, Procedure, ProcedureType } from './procedure';
-import type { AnyRouter, RouterRecord } from './router';
-import type { WRPCRequest, WRPCResponse } from './messages';
+import type { AnyProcedure, Procedure, ProcedureType } from './procedure.js';
+import type { AnyRouter, RouterRecord } from './router.js';
+import type { WRPCRequest, WRPCResponse } from './messages.js';
 
 /**
  * ================================

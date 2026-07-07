@@ -1,9 +1,9 @@
 // This file is heavily inspired by the tRPC utils.ts file
 // https://github.com/trpc/trpc/blob/main/packages/server/src/unstable-core-do-not-import/utils.ts
 
-import type { WRPCRequest, WRPCResponse, WRPCPing, WRPCPong } from './messages';
+import type { WRPCRequest, WRPCResponse, WRPCPing, WRPCPong } from './messages.js';
 
-import { WRPCMessageSchema } from './messages';
+import { WRPCMessageSchema } from './messages.js';
 
 /** @internal */
 export type UnsetMarker = 'unsetMarker' & {

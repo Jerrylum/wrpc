@@ -1,5 +1,5 @@
-import type { AnyRouter, RouterProxy, Session } from '../server';
-import type { WebsocketClient } from './websocket-client';
+import type { AnyRouter, RouterProxy, Session } from '../server/index.js';
+import type { WebsocketClient } from './websocket-client.js';
 
 /**
  * Create a session instance

@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { WRPCClientManager, createClientManager } from './client-manager';
-import type { ClientOptions } from './types';
-import type { AnyRouter } from '../server/router';
-import type { ConnectionState } from './websocket-client';
-import { initWRPC } from '../server/initWRPC';
+import { WRPCClientManager, createClientManager } from './client-manager.js';
+import type { ClientOptions } from './types.js';
+import type { AnyRouter } from '../server/router.js';
+import type { ConnectionState } from './websocket-client.js';
+import { initWRPC } from '../server/initWRPC.js';
 import { z } from 'zod';
 
 // Mock WebsocketClient

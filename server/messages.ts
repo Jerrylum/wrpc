@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { InferParser } from './types';
+import type { InferParser } from './types.js';
 
 // Zod schemas for runtime validation
 

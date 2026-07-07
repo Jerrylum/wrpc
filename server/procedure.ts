@@ -1,8 +1,8 @@
 // This file is heavily inspired by the tRPC procedure.ts file
 // https://github.com/trpc/trpc/blob/main/packages/server/src/unstable-core-do-not-import/procedure.ts
 
-import type { ProcedureResolverOptions } from './procedure-builder';
-import type { AnyRouter } from './router';
+import type { ProcedureResolverOptions } from './procedure-builder.js';
+import type { AnyRouter } from './router.js';
 
 // Different from tRPC, we don't have a subscription type
 export const procedureTypes = ['query', 'mutation'] as const;

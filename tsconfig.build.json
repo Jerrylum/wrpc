@@ -6,10 +6,7 @@
 		"declarationMap": true,
 		"sourceMap": true,
 		"outDir": "./dist",
-		"rootDir": ".",
-		"module": "ESNext",
-		"moduleResolution": "Bundler",
-		"allowImportingTsExtensions": false
+		"rootDir": "."
 	},
 	"include": ["client/**/*.ts", "server/**/*.ts"],
 	"exclude": ["**/*.spec.ts"]

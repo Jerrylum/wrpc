@@ -1,5 +1,5 @@
-export { WebSocketConnectionManager } from './connection-manager';
-export { type WRPCRootObject, initWRPC } from './initWRPC';
+export { WebSocketConnectionManager } from './connection-manager.js';
+export { type WRPCRootObject, initWRPC } from './initWRPC.js';
 export {
 	type ProcedureType,
 	type QueryProcedure,
@@ -7,8 +7,8 @@ export {
 	type AnyQueryProcedure,
 	type AnyMutationProcedure,
 	type AnyProcedure
-} from './procedure';
-export { type RootTypes, type RootConfig, type CreateRootTypes, type AnyRootTypes } from './root-config';
+} from './procedure.js';
+export { type RootTypes, type RootConfig, type CreateRootTypes, type AnyRootTypes } from './root-config.js';
 export {
 	type RouterRecord,
 	type DecorateRouterRecord,
@@ -19,12 +19,12 @@ export {
 	type RouterBuilder,
 	type CreateRouterOptions,
 	type DecorateCreateRouterOptions
-} from './router';
-export { type Session } from './session';
-export { type RouterProxy, type RouterBroadcastProxy, type Network, type ClientData, WRPCError } from './types';
+} from './router.js';
+export { type Session } from './session.js';
+export { type RouterProxy, type RouterBroadcastProxy, type Network, type ClientData, WRPCError } from './types.js';
 export {
 	type WebSocketHandlerOptions,
 	type WebSocketConnectionMetadata as WebSocketConnectionOptions,
 	type WebSocketHandler,
 	createWebSocketHandler
-} from './websocket-handler';
+} from './websocket-handler.js';
