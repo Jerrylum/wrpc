@@ -14,6 +14,7 @@ vi.mock('./websocket-client', () => ({
 		clientRouter,
 		query: vi.fn(),
 		mutation: vi.fn(),
+		notify: vi.fn(),
 		disconnect: vi.fn(),
 		isConnected: vi.fn().mockReturnValue(true)
 	}))
@@ -160,6 +161,22 @@ describe('createWRPCClient', () => {
 
 			expect(wsClient.mutation).toHaveBeenCalledWith('mutation.update', { id: 1 });
 			expect(result).toEqual({ success: true });
+		});
+
+		it('should create proxy that delegates notify calls to WebsocketClient', () => {
+			const [wsClient, wrpcProxy] = createWRPCClient(clientOptions, clientRouter);
+
+			(wrpcProxy as any).onNotification.notify('push message');
+
+			expect(wsClient.notify).toHaveBeenCalledWith('onNotification', 'push message');
+		});
+
+		it('should handle notify as an intermediate path segment', () => {
+			const [wsClient, wrpcProxy] = createWRPCClient(clientOptions, clientRouter);
+
+			(wrpcProxy as any).notify.list.notify('event');
+
+			expect(wsClient.notify).toHaveBeenCalledWith('notify.list', 'event');
 		});
 
 		it('should handle deeply nested paths with query/mutation as segments', async () => {

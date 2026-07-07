@@ -1,4 +1,4 @@
-import type { WRPCRequest } from '../server/messages.js';
+import type { WRPCRequest, WRPCNotification } from '../server/messages.js';
 import type { AnyRouter } from '../server/router.js';
 import type { InferRouterContext, RouterProxy } from '../server/types.js';
 import type { ConnectionState } from './websocket-client.js';
@@ -15,7 +15,7 @@ export interface ClientOptions<TRouter extends AnyRouter> {
 	clientId: string;
 	deviceId: string;
 	deviceName?: string;
-	onContext: (request: WRPCRequest) => Promise<InferRouterContext<TRouter>>;
+	onContext: (message: WRPCRequest | WRPCNotification) => Promise<InferRouterContext<TRouter>>;
 	onOpen: () => void;
 	onClosed: (code: number, reason: string) => void;
 	onConnectionStateChange: (state: ConnectionState) => void;

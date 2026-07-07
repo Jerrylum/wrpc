@@ -388,6 +388,73 @@ describe('WebSocketConnectionManager', () => {
 		});
 	});
 
+	describe('sendNotification', () => {
+		const testNotification = {
+			kind: 'notification' as const,
+			path: 'onUpdate',
+			input: { value: 42 }
+		};
+
+		beforeEach(async () => {
+			for (let i = 1; i <= 3; i++) {
+				const mockWs = new MockWebSocket();
+				mockWebSockets.set(`client${i}`, mockWs);
+				await connectionManager.addConnection(mockWs as unknown as WebSocket, 'room1', `client${i}`, `device${i}`, `Device${i}`);
+			}
+		});
+
+		it('should send notification to a connected client without tracking pending requests', () => {
+			connectionManager.sendNotification('client1', testNotification);
+
+			const mockWs = mockWebSockets.get('client1')!;
+			expect(mockWs.send).toHaveBeenCalledWith(JSON.stringify(testNotification));
+		});
+
+		it('should silently skip disconnected clients', () => {
+			expect(() => connectionManager.sendNotification('non-existent', testNotification)).not.toThrow();
+		});
+
+		it('should silently skip clients without an active WebSocket', async () => {
+			mockWebSockets.delete('client2');
+
+			expect(() => connectionManager.sendNotification('client2', testNotification)).not.toThrow();
+		});
+	});
+
+	describe('broadcastNotification', () => {
+		const testNotification = {
+			kind: 'notification' as const,
+			path: 'onUpdate',
+			input: 'broadcast message'
+		};
+
+		beforeEach(async () => {
+			for (let i = 1; i <= 3; i++) {
+				const mockWs = new MockWebSocket();
+				mockWebSockets.set(`client${i}`, mockWs);
+				await connectionManager.addConnection(mockWs as unknown as WebSocket, 'room1', `client${i}`, `device${i}`, `Device${i}`);
+			}
+		});
+
+		it('should broadcast notifications to all connected clients', () => {
+			connectionManager.broadcastNotification(testNotification);
+
+			for (const clientId of ['client1', 'client2', 'client3']) {
+				const mockWs = mockWebSockets.get(clientId)!;
+				expect(mockWs.send).toHaveBeenCalledWith(JSON.stringify(testNotification));
+			}
+		});
+
+		it('should skip disconnected clients during broadcast', async () => {
+			mockWebSockets.delete('client2');
+
+			connectionManager.broadcastNotification(testNotification);
+
+			expect(mockWebSockets.get('client1')!.send).toHaveBeenCalled();
+			expect(mockWebSockets.get('client3')!.send).toHaveBeenCalled();
+		});
+	});
+
 	describe('handleResponse', () => {
 		it('should handle response for unknown request gracefully', () => {
 			const response: WRPCResponse = {

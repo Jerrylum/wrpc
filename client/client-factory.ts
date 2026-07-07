@@ -39,6 +39,21 @@ export function createWRPCClient<TServerRouter extends AnyRouter, TClientRouter 
 									}
 								});
 							}
+							if (key === 'notify') {
+								const fn = (input: unknown) => {
+									client.notify(currentParts.join('.'), input);
+								};
+
+								return new Proxy(fn, {
+									get(_target, nestedProp: string | symbol) {
+										if (typeof nestedProp === 'symbol') return undefined;
+										return createPathProxy([...currentParts, key, nestedProp]);
+									},
+									apply(_target, _thisArg, args: unknown[]) {
+										fn(args[0]);
+									}
+								});
+							}
 							return createPathProxy([...currentParts, key]);
 						}
 					}

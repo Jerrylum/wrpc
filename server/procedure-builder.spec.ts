@@ -228,6 +228,55 @@ describe('Procedure Builder', () => {
 			});
 		});
 
+		describe('notify procedure', () => {
+			it('should create a notify procedure', async () => {
+				const builder = createBuilder();
+				const resolver = vi.fn().mockResolvedValue(undefined);
+
+				const procedure = builder.notify(resolver);
+
+				expect(procedure._def).toEqual(
+					expect.objectContaining({
+						procedure: true,
+						type: 'notify',
+						_resolver: resolver,
+						_inputSchemas: [],
+						_outputSchema: undefined
+					})
+				);
+			});
+
+			it('should create a notify procedure with input validation and no output', async () => {
+				const builder = createBuilder();
+				const inputSchema = z.object({ message: z.string() });
+				const resolver = vi.fn().mockResolvedValue(undefined);
+
+				const procedure = builder.input(inputSchema).notify(resolver);
+
+				const result = await (procedure as any)({
+					input: { message: 'hello' },
+					session: mockSession
+				});
+
+				expect(resolver).toHaveBeenCalledWith({
+					input: { message: 'hello' },
+					session: mockSession
+				});
+				expect(result).toBeUndefined();
+			});
+
+			it('should validate input against schema for notify', async () => {
+				const builder = createBuilder();
+				const inputSchema = z.string();
+				const resolver = vi.fn().mockResolvedValue(undefined);
+
+				const procedure = builder.input(inputSchema).notify(resolver);
+
+				await expect((procedure as any)({ input: 'valid', session: mockSession })).resolves.toBeUndefined();
+				await expect((procedure as any)({ input: 123, session: mockSession })).rejects.toThrow();
+			});
+		});
+
 		describe('builder chaining', () => {
 			it('should allow chaining input, output, meta in any order', () => {
 				const builder = createBuilder();

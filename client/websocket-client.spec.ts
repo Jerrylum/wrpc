@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { WebsocketClient } from './websocket-client.js';
 import type { ClientOptions } from './types.js';
 import type { AnyRouter } from '../server/router.js';
-import type { WRPCRequest, WRPCResponse } from '../server/messages.js';
+import type { WRPCRequest, WRPCResponse, WRPCNotification } from '../server/messages.js';
 import { initWRPC } from '../server/initWRPC.js';
 import { z } from 'zod';
 
@@ -91,6 +91,10 @@ describe('WebsocketClient', () => {
 			onNotification: w.procedure.input(z.string()).mutation(async ({ input }) => {
 				console.log('Notification received:', input);
 				return { received: true };
+			}),
+
+			onPush: w.procedure.input(z.string()).notify(async ({ input }) => {
+				console.log('Push received:', input);
 			}),
 
 			getClientInfo: w.procedure.query(async () => ({
@@ -321,6 +325,42 @@ describe('WebsocketClient', () => {
 		});
 	});
 
+	describe('notify', () => {
+		it('should send notification without id and not wait for response', async () => {
+			const queryPromise = wsClient.query('test', null);
+			await new Promise((resolve) => setTimeout(resolve, 10));
+
+			const mockWs = vi.mocked(MockWebSocket).mock.results[0]?.value as any;
+			const request = JSON.parse(mockWs.send.mock.calls[0][0]);
+
+			mockWs.simulateMessage(
+				JSON.stringify({
+					kind: 'response',
+					id: request.id,
+					result: { type: 'data', data: null }
+				})
+			);
+			await queryPromise;
+
+			wsClient.notify('room.update', { revision: 1 });
+
+			expect(mockWs.send).toHaveBeenLastCalledWith(
+				JSON.stringify({
+					kind: 'notification',
+					path: 'room.update',
+					input: { revision: 1 }
+				})
+			);
+
+			wsClient.disconnect();
+		});
+
+		it('should drop notification when offline', () => {
+			wsClient.notify('room.update', { revision: 1 });
+			expect(MockWebSocket).not.toHaveBeenCalled();
+		});
+	});
+
 	describe('server request handling', () => {
 		it('should handle server request and send response', async () => {
 			// Establish connection
@@ -358,6 +398,42 @@ describe('WebsocketClient', () => {
 			);
 
 			expect(consoleSpy).toHaveBeenCalledWith('Notification received:', 'Hello from server!');
+			consoleSpy.mockRestore();
+
+			wsClient.disconnect();
+		});
+
+		it('should handle server notification without sending a response', async () => {
+			const queryPromise = wsClient.query('test', null);
+			await new Promise((resolve) => setTimeout(resolve, 10));
+
+			const mockWs = vi.mocked(MockWebSocket).mock.results[0]?.value as any;
+			const request = JSON.parse(mockWs.send.mock.calls[0][0]);
+
+			mockWs.simulateMessage(
+				JSON.stringify({
+					kind: 'response',
+					id: request.id,
+					result: { type: 'data', data: null }
+				})
+			);
+			await queryPromise;
+
+			const sendCountBefore = mockWs.send.mock.calls.length;
+
+			const serverNotification = {
+				kind: 'notification',
+				path: 'onPush',
+				input: 'Hello from server!'
+			};
+
+			const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+			mockWs.simulateMessage(JSON.stringify(serverNotification));
+			await new Promise((resolve) => setTimeout(resolve, 10));
+
+			expect(consoleSpy).toHaveBeenCalledWith('Push received:', 'Hello from server!');
+			expect(mockWs.send.mock.calls.length).toBe(sendCountBefore);
 			consoleSpy.mockRestore();
 
 			wsClient.disconnect();
@@ -845,12 +921,12 @@ describe('WebsocketClient', () => {
 				clientId: 'context-client',
 				deviceId: 'context-device',
 				deviceName: 'Context Test Device',
-				onContext: async (request) => {
+				onContext: async (message) => {
 					// Simulate context generation based on request
 					const context: TestContext = {
 						userId: 'test-user-123',
-						sessionToken: 'token-' + request.id,
-						permissions: request.path === 'getClientInfo' ? ['admin'] : ['user']
+						sessionToken: 'token-' + (message.kind === 'request' ? message.id : message.path),
+						permissions: message.path === 'getClientInfo' ? ['admin'] : ['user']
 					};
 					return context;
 				},
@@ -1072,13 +1148,13 @@ describe('WebsocketClient', () => {
 			// Create client with async context generation
 			const asyncContextOptions = {
 				...contextOptions,
-				onContext: async (request: WRPCRequest) => {
+				onContext: async (message: WRPCRequest | WRPCNotification) => {
 					// Simulate async operation (e.g., database lookup)
 					await new Promise((resolve) => setTimeout(resolve, 5));
 
 					return {
 						userId: 'async-user',
-						sessionToken: 'async-token-' + request.id,
+						sessionToken: 'async-token-' + (message.kind === 'request' ? message.id : message.path),
 						permissions: ['async-permission']
 					};
 				}

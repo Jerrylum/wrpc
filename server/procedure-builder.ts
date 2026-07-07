@@ -1,12 +1,14 @@
 import type { InferParser, MaybePromise, Simplify } from './types.js';
 import type { UnsetMarker } from './utils.js';
 import type {
-	AnyMutationProcedure,
-	AnyProcedure,
 	AnyQueryProcedure,
+	AnyMutationProcedure,
+	AnyNotifyProcedure,
+	AnyProcedure,
+	QueryProcedure,
 	MutationProcedure,
-	ProcedureType,
-	QueryProcedure
+	NotifyProcedure,
+	ProcedureType
 } from './procedure.js';
 import type { Session } from './session.js';
 import type { AnyRouter } from './router.js';
@@ -78,6 +80,12 @@ export interface ProcedureBuilder<TMeta, TInput, TOutput, TContext, TServerRoute
 		output: DefaultValue<TOutput, $Output>;
 		meta: TMeta;
 	}>;
+
+	notify(resolver: ProcedureResolver<TInput, UnsetMarker, void, TContext, TServerRouter>): NotifyProcedure<{
+		input: DefaultValue<TInput, void>;
+		output: void;
+		meta: TMeta;
+	}>;
 }
 
 type ProcedureBuilderResolver = (
@@ -117,6 +125,11 @@ function createResolver(_defIn: AnyProcedureBuilderDef & { type: ProcedureType }
 
 		// Call the resolver with validated input and session
 		const result = await resolver({ input: validatedInput, session: opts.session, ctx: opts.ctx });
+
+		// Notify procedures have no output
+		if (_defIn.type === 'notify') {
+			return;
+		}
 
 		// Validate output if schema exists
 		if (_defIn.output) {
@@ -168,6 +181,10 @@ export function createBuilder<TMeta, TContext, TServerRouter extends AnyRouter =
 
 		mutation(resolver) {
 			return createResolver({ ..._def, type: 'mutation' }, resolver) as AnyMutationProcedure;
+		},
+
+		notify(resolver) {
+			return createResolver({ ..._def, type: 'notify' }, resolver) as AnyNotifyProcedure;
 		}
 	};
 

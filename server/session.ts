@@ -1,6 +1,6 @@
 import type { AnyRouter } from './router.js';
 import type { RouterBroadcastProxy, RouterProxy } from './types.js';
-import type { WRPCRequest } from './messages.js';
+import type { WRPCRequest, WRPCNotification } from './messages.js';
 import type { Network } from './types.js';
 
 /**
@@ -96,6 +96,32 @@ export function createClientProxy<TClientRouter extends AnyRouter>(
 					},
 					apply(_target, _thisArg, args: unknown[]) {
 						return fn(args[0]);
+					}
+				});
+			}
+
+			if (prop === 'notify') {
+				const fn = (input: unknown) => {
+					const notification: WRPCNotification = {
+						kind: 'notification',
+						path: pathParts.join('.'),
+						input
+					};
+
+					if (targetClientId) {
+						connectionManager.sendNotification(targetClientId, notification);
+					} else {
+						connectionManager.broadcastNotification(notification);
+					}
+				};
+
+				return new Proxy(fn, {
+					get(_target, nestedProp: string | symbol) {
+						if (typeof nestedProp === 'symbol') return undefined;
+						return createClientProxy(connectionManager, targetClientId, [...pathParts, prop, nestedProp]);
+					},
+					apply(_target, _thisArg, args: unknown[]) {
+						fn(args[0]);
 					}
 				});
 			}

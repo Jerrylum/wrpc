@@ -2,7 +2,7 @@
  * WebSocket handler for WRPC, inspired by tRPC's fetchRequestHandler
  */
 import type { AnyRouter } from './router.js';
-import type { WRPCRequest, WRPCResponse, WRPCPong } from './messages.js';
+import type { WRPCRequest, WRPCResponse, WRPCPong, WRPCNotification } from './messages.js';
 import { WRPCError, type InferRouterContext, type RouterProxy, type RouterBroadcastProxy } from './types.js';
 import type { AnyProcedure } from './procedure.js';
 import { WebSocketConnectionManager } from './connection-manager.js';
@@ -44,7 +44,7 @@ export interface WebSocketHandlerOptions<TRouter extends AnyRouter> {
 	/**
 	 * Called when an error occurs
 	 */
-	onError?: (opts: { error: WRPCError; req: WRPCRequest; ws: WebSocket }) => void;
+	onError?: (opts: { error: WRPCError; req?: WRPCRequest; notification?: WRPCNotification; ws: WebSocket }) => void;
 }
 
 export interface WebSocketConnectionMetadata {
@@ -156,7 +156,53 @@ export function createWebSocketHandler<TRouter extends AnyRouter>(opts: WebSocke
 					return;
 				}
 
+				// Handle one-way notifications from client
+				if (parsedMessage.kind === 'notification') {
+					const notification = parsedMessage;
+
+					try {
+						const procedure = getProcedureAtPath(opts.router, notification.path);
+
+						if (!procedure) {
+							throw new WRPCError(`No procedure found at path: ${notification.path}`);
+						}
+
+						if (procedure._def.type !== 'notify') {
+							throw new WRPCError(`Procedure type mismatch. Expected ${procedure._def.type}, got notify`);
+						}
+
+						const clientData = clientId ? connectionManager.getClientData(clientId) : null;
+
+						const session = createServerSideSession(
+							connectionManager,
+							connectionManager.getRoomId(),
+							clientId || 'unknown',
+							clientData?.deviceId || 'unknown',
+							clientData?.deviceName || 'unknown'
+						);
+
+						await callProcedure(procedure, notification.input, session, ctx);
+					} catch (procedureError) {
+						const error =
+							procedureError instanceof WRPCError
+								? procedureError
+								: new WRPCError('Internal server error', 'INTERNAL_ERROR', procedureError);
+
+						opts.onError?.({
+							error,
+							notification,
+							ws
+						});
+					}
+
+					return;
+				}
+
 				// Handle requests from client
+				if (parsedMessage.kind !== 'request') {
+					return;
+				}
+
 				const request = parsedMessage;
 
 				try {

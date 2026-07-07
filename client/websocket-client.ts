@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { AnyProcedure } from '../server/procedure.js';
 import type { ProcedureResolver } from '../server/procedure-builder.js';
 import type { AnyRouter } from '../server/router.js';
-import type { WRPCRequest, WRPCResponse, WRPCPing, WRPCPong } from '../server/messages.js';
+import type { WRPCRequest, WRPCResponse, WRPCPing, WRPCPong, WRPCNotification } from '../server/messages.js';
 import { parseWRPCMessage } from '../server/utils.js';
 import { createClientSideSession } from './session.js';
 import type { ClientOptions, PendingRequest } from './types.js';
@@ -167,7 +167,11 @@ export class WebsocketClient<TClientRouter extends AnyRouter> {
 				// Handle responses to our requests
 				this.handleResponse(parsedMessage);
 				return;
-			} else {
+			} else if (parsedMessage.kind === 'notification') {
+				const ctx = await this.options.onContext(parsedMessage);
+				await this.handleServerNotification(parsedMessage, ctx);
+				return;
+			} else if (parsedMessage.kind === 'request') {
 				// Handle requests from server
 				const ctx = await this.options.onContext(parsedMessage);
 				await this.handleServerRequest(parsedMessage, ctx);
@@ -247,6 +251,32 @@ export class WebsocketClient<TClientRouter extends AnyRouter> {
 			};
 
 			ws.send(JSON.stringify(response));
+		}
+	}
+
+	private async handleServerNotification(notification: WRPCNotification, ctx: InferRouterContext<TClientRouter>): Promise<void> {
+		try {
+			const procedure = this.getProcedureAtPath(this.clientRouter, notification.path);
+
+			if (!procedure) {
+				throw new Error(`No procedure found at path: ${notification.path}`);
+			}
+
+			if (procedure._def.type !== 'notify') {
+				throw new Error(`Procedure type mismatch. Expected ${procedure._def.type}, got notify`);
+			}
+
+			const session = createClientSideSession(
+				this,
+				this.options.roomId,
+				this.options.clientId,
+				this.options.deviceId,
+				this.options.deviceName || 'unknown'
+			);
+
+			await this.callProcedure(procedure, notification.input, session, ctx);
+		} catch (error) {
+			console.error('Error handling server notification:', error);
 		}
 	}
 
@@ -356,6 +386,24 @@ export class WebsocketClient<TClientRouter extends AnyRouter> {
 			input
 		};
 		return this.sendRequest(request);
+	}
+
+	/**
+	 * Send a one-way notification to the server (best-effort, no response)
+	 */
+	notify(path: string, input: unknown): void {
+		if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
+			return;
+		}
+
+		const notification: WRPCNotification = {
+			kind: 'notification',
+			path,
+			input
+		};
+
+		this.ws.send(JSON.stringify(notification));
+		this.resetPingTimer();
 	}
 
 	/**

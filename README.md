@@ -2,7 +2,7 @@
 
 WRPC is a lightweight, type-safe RPC layer over WebSockets, inspired by tRPC's developer ergonomics but designed for bidirectional communication. It provides:
 
-- **Typed procedures**: `query` and `mutation` with Zod-driven input/output validation
+- **Typed procedures**: `query`, `mutation`, and `notify` with Zod-driven input/output validation
 - **Routers**: nestable, composable routers mirroring your API structure
 - **Sessions**: symmetric APIs for server→client, client→server, and server→all-clients
 - **WebSocket hibernation support**: a `ConnectionManager` designed for environments like Cloudflare Durable Objects
@@ -24,7 +24,7 @@ Entry points:
 
 ### Concepts
 
-- **Procedure**: A callable endpoint with a type (`query` or `mutation`), optional Zod input/output schemas, and a resolver.
+- **Procedure**: A callable endpoint with a type (`query`, `mutation`, or `notify`), optional Zod input/output schemas, and a resolver.
 - **Router**: A tree of procedures (and nested routers). Built with `initWRPC` root and `root.router`.
 - **Session**: Provided to resolvers, enabling bidirectional calls.
   - On the server: `session.getClient(clientId)` and `session.broadcast()` call client procedures.
@@ -53,8 +53,8 @@ const hello = root.procedure
 	});
 
 const notifyClient = root.procedure.input(z.object({ clientId: z.string(), message: z.string() })).mutation(async ({ input, session }) => {
-	// Server → specific client call (client must implement a matching procedure)
-	await session.getClient<typeof clientRouter>(input.clientId).notifications.push.mutation({
+	// Server → specific client one-way push (client must implement a matching notify procedure)
+	session.getClient<typeof clientRouter>(input.clientId).notifications.push.notify({
 		message: input.message
 	});
 	return { ok: true };
@@ -123,10 +123,9 @@ import { initWRPC } from '@jerrylum/wrpc/server';
 const root = initWRPC.createClient<AppRouter>();
 export const clientRouter = root.router({
 	notifications: {
-		push: root.procedure.input(z.object({ message: z.string() })).mutation(async ({ input }) => {
-			// Handle a server → client mutation
+		push: root.procedure.input(z.object({ message: z.string() })).notify(async ({ input }) => {
+			// Handle a server → client notification
 			console.log('Notification:', input.message);
-			return { received: true };
 		})
 	}
 });
@@ -185,10 +184,10 @@ Server resolver receives a `session`:
 
 ```ts
 // Server → one client
-await session.getClient<typeof clientRouter>(clientId).notifications.push.mutation({ message: 'Hello!' });
+session.getClient<typeof clientRouter>(clientId).notifications.push.notify({ message: 'Hello!' });
 
 // Server → all clients (broadcast)
-await session.broadcast<typeof clientRouter>().notifications.push.mutation({ message: 'Hi everyone!' });
+session.broadcast<typeof clientRouter>().notifications.push.notify({ message: 'Hi everyone!' });
 ```
 
 Client resolver receives a `session`:
@@ -204,7 +203,7 @@ const data = await session.getServer().admin.notifyClient.mutation({ clientId, m
   - Produces `{ procedure, router, mergeRouters, _config }` bound to your root types
 - `procedure`
   - `.input(zod)`, `.output(zod)`, `.meta(meta)`
-  - `.query(resolver)`, `.mutation(resolver)` where `resolver({ input, session, ctx })`
+  - `.query(resolver)`, `.mutation(resolver)`, `.notify(resolver)` where `resolver({ input, session, ctx })`
 - `router`
   - `root.router({ ... })` creates a nested router. `mergeRouters(a, b)` merges routers.
 - `createWebSocketHandler({ router, loadData, saveData, destroy, getWebSocket, getClientIdByWebSocket, onError? })`
@@ -230,7 +229,43 @@ type WRPCRequest = {
 type WRPCResponse =
 	| { kind: 'response'; id: string; result: { type: 'data'; data: unknown } }
 	| { kind: 'response'; id: string; result: { type: 'error'; error: { message: string; code?: string } } };
+
+type WRPCNotification = {
+	kind: 'notification';
+	path: string; // e.g. "notifications.push"
+	input?: unknown;
+};
 ```
+
+### Notify semantics
+
+- **Fire-and-forget**: the sender returns `void` immediately after attempting `ws.send`; no response is sent or awaited.
+- **Best-effort delivery**: if the WebSocket is disconnected, the notification is silently dropped.
+- **Broadcast-friendly**: `session.broadcast().someProcedure.notify(input)` fans out without collecting responses.
+- **Receiver-only errors**: handler failures are logged via `onError` on the server (or `console.error` on the client); the sender never learns about failures.
+
+#### Client `.notify()` does not connect
+
+Unlike `query` and `mutation`, client-side `notify()` **does not** call `connect()`. It only sends when the WebSocket is already open; otherwise the notification is dropped with no error.
+
+| | `query` / `mutation` | `notify` |
+|---|---|---|
+| Return type | `Promise<T>` | `void` |
+| Connects if offline | Yes (`await connect()`) | No |
+| Waits for handler | Yes (response round-trip) | No |
+| Offline / not open | Connect or reject | Silent drop |
+
+Use `query` or `mutation` when delivery must happen. Use `notify` for optional, low-stakes updates (e.g. server pushes, heartbeats, UI hints).
+
+If you need to notify only after the socket is up, wait for `onOpen` / `connectionState === 'connected'`, or guard with `client.isConnected()`:
+
+```ts
+if (client.isConnected()) {
+	wrpc.room.heartbeat.notify({ ts: Date.now() });
+}
+```
+
+The first `query` or `mutation` in a session establishes the connection; any `notify` calls made before that (while still offline or connecting) are intentionally dropped.
 
 ## Notes
 

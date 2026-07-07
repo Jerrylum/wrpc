@@ -5,7 +5,7 @@ import type { ProcedureResolverOptions } from './procedure-builder.js';
 import type { AnyRouter } from './router.js';
 
 // Different from tRPC, we don't have a subscription type
-export const procedureTypes = ['query', 'mutation'] as const;
+export const procedureTypes = ['query', 'mutation', 'notify'] as const;
 
 /**
  * @public
@@ -46,12 +46,16 @@ export type QueryProcedure<TDef extends BuiltProcedureDef> = Procedure<'query', 
 
 export type MutationProcedure<TDef extends BuiltProcedureDef> = Procedure<'mutation', TDef>;
 
+export type NotifyProcedure<TDef extends BuiltProcedureDef> = Procedure<'notify', TDef>;
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyQueryProcedure = QueryProcedure<any>;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyMutationProcedure = MutationProcedure<any>;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type AnyNotifyProcedure = NotifyProcedure<any>;
 
-export type AnyProcedure = AnyQueryProcedure | AnyMutationProcedure;
+export type AnyProcedure = AnyQueryProcedure | AnyMutationProcedure | AnyNotifyProcedure;
 
 export type InferProcedureInput<TProcedure extends AnyProcedure> = undefined extends InferProcedureParams<TProcedure>['$types']['input']
 	? void | InferProcedureParams<TProcedure>['$types']['input']

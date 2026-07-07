@@ -32,6 +32,12 @@ describe('WebSocket Handler', () => {
 				.input(z.object({ id: z.string(), name: z.string() }))
 				.mutation(async ({ input }) => ({ success: true, user: input })),
 
+			onEvent: w.procedure.input(z.string()).notify(async ({ input }) => {
+				if (input === 'fail') {
+					throw new Error('Notify handler failed');
+				}
+			}),
+
 			throwError: w.procedure.query(async () => {
 				throw new Error('Test error');
 			})
@@ -147,6 +153,50 @@ describe('WebSocket Handler', () => {
 					}
 				})
 			);
+		});
+
+		it('should handle valid notify notification without sending a response', async () => {
+			const notification = {
+				kind: 'notification' as const,
+				path: 'onEvent',
+				input: 'event-data'
+			};
+
+			await wsHandler.handleMessage(mockWs as any, JSON.stringify(notification), {});
+
+			expect(mockWs.send).not.toHaveBeenCalled();
+		});
+
+		it('should call onError for notify handler failures without sending a response', async () => {
+			const notification = {
+				kind: 'notification' as const,
+				path: 'onEvent',
+				input: 'fail'
+			};
+
+			await wsHandler.handleMessage(mockWs as any, JSON.stringify(notification), {});
+
+			expect(mockWs.send).not.toHaveBeenCalled();
+			expect(mockOptions.onError).toHaveBeenCalledWith(
+				expect.objectContaining({
+					error: expect.any(Error),
+					notification,
+					ws: mockWs
+				})
+			);
+		});
+
+		it('should call onError for notify to non-notify procedure without sending a response', async () => {
+			const notification = {
+				kind: 'notification' as const,
+				path: 'hello',
+				input: 'World'
+			};
+
+			await wsHandler.handleMessage(mockWs as any, JSON.stringify(notification), {});
+
+			expect(mockWs.send).not.toHaveBeenCalled();
+			expect(mockOptions.onError).toHaveBeenCalled();
 		});
 
 		it('should handle procedure that throws error', async () => {

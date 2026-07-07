@@ -45,6 +45,20 @@ export const WRPCPongSchema = z.object({
 
 export type WRPCPong = InferParser<typeof WRPCPongSchema>;
 
+export const WRPCNotificationSchema = z.object({
+	kind: z.literal('notification'),
+	path: z.string(),
+	input: z.unknown().optional()
+});
+
+export type WRPCNotification = InferParser<typeof WRPCNotificationSchema>;
+
 // Proper discriminated union using the 'kind' field
 
-export const WRPCMessageSchema = z.discriminatedUnion('kind', [WRPCRequestSchema, WRPCResponseSchema, WRPCPingSchema, WRPCPongSchema]);
+export const WRPCMessageSchema = z.discriminatedUnion('kind', [
+	WRPCRequestSchema,
+	WRPCResponseSchema,
+	WRPCPingSchema,
+	WRPCPongSchema,
+	WRPCNotificationSchema
+]);

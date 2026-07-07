@@ -1,5 +1,5 @@
 import type { AnyRouter } from './router.js';
-import type { WRPCRequest, WRPCResponse } from './messages.js';
+import type { WRPCRequest, WRPCResponse, WRPCNotification } from './messages.js';
 import type { WebSocketHandlerOptions } from './websocket-handler.js';
 import type { ClientData, Network } from './types.js';
 import { ConnectionCloseCode } from '../client/index.js';
@@ -205,6 +205,32 @@ export class WebSocketConnectionManager implements Network {
 		});
 
 		return Promise.all(promises);
+	}
+
+	/**
+	 * Send a one-way notification to a specific client (best-effort, no response)
+	 */
+	sendNotification(clientId: string, notification: WRPCNotification): void {
+		const clientData = this.getClientData(clientId);
+		if (!clientData) {
+			return;
+		}
+
+		const ws = this.opts.getWebSocket(clientId);
+		if (!ws || ws.readyState !== WebSocket.OPEN) {
+			return;
+		}
+
+		ws.send(JSON.stringify(notification));
+	}
+
+	/**
+	 * Broadcast a one-way notification to all connected clients (best-effort, no response)
+	 */
+	broadcastNotification(notification: WRPCNotification): void {
+		for (const clientId of this.getConnectedClients()) {
+			this.sendNotification(clientId, notification);
+		}
 	}
 
 	/**

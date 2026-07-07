@@ -1,7 +1,7 @@
 import type z from 'zod';
 import type { AnyProcedure, Procedure, ProcedureType } from './procedure.js';
 import type { AnyRouter, RouterRecord } from './router.js';
-import type { WRPCRequest, WRPCResponse } from './messages.js';
+import type { WRPCRequest, WRPCResponse, WRPCNotification } from './messages.js';
 
 /**
  * ================================
@@ -63,6 +63,8 @@ export class WRPCError extends Error {
 
 export type InputOutputFunction<TInput, TOutput> = (input: TInput) => Promise<TOutput>;
 
+export type NotifyFunction<TInput> = (input: TInput) => void;
+
 export type InferClientType<TProcedure> = TProcedure extends {
 	_def: { type: infer TType; $types: { input: infer TInput; output: infer TOutput } };
 }
@@ -70,7 +72,9 @@ export type InferClientType<TProcedure> = TProcedure extends {
 		? { query: InputOutputFunction<TInput, TOutput> }
 		: TType extends 'mutation'
 			? { mutation: InputOutputFunction<TInput, TOutput> }
-			: never
+			: TType extends 'notify'
+				? { notify: NotifyFunction<TInput> }
+				: never
 	: never;
 
 export type InferRouterType<TRecord extends RouterRecord> = {
@@ -88,6 +92,8 @@ export type RouterProxy<TRouter extends AnyRouter> = InferRouterType<TRouter['_d
 
 export type InputOutputBroadcastFunction<TInput, TOutput> = (input: TInput) => Promise<TOutput[]>;
 
+export type NotifyBroadcastFunction<TInput> = (input: TInput) => void;
+
 export type InferBroadcastClientType<TProcedure> = TProcedure extends {
 	_def: { type: infer TType; $types: { input: infer TInput; output: infer TOutput } };
 }
@@ -95,7 +101,9 @@ export type InferBroadcastClientType<TProcedure> = TProcedure extends {
 		? { query: InputOutputBroadcastFunction<TInput, TOutput> }
 		: TType extends 'mutation'
 			? { mutation: InputOutputBroadcastFunction<TInput, TOutput> }
-			: never
+			: TType extends 'notify'
+				? { notify: NotifyBroadcastFunction<TInput> }
+				: never
 	: never;
 
 export type InferRouterBroadcastType<TRecord extends RouterRecord> = {
@@ -134,6 +142,16 @@ export interface Network {
 	 * Broadcast a request to all connected clients
 	 */
 	broadcast(request: WRPCRequest): Promise<WRPCResponse[]>;
+
+	/**
+	 * Send a one-way notification to a specific client (best-effort, no response)
+	 */
+	sendNotification(clientId: string, notification: WRPCNotification): void;
+
+	/**
+	 * Broadcast a one-way notification to all connected clients (best-effort, no response)
+	 */
+	broadcastNotification(notification: WRPCNotification): void;
 
 	/**
 	 * Get all connected client IDs

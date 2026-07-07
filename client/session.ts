@@ -23,6 +23,9 @@ export function createClientSideSession<TServerRouter extends AnyRouter, TClient
 				if (prop === 'mutation') {
 					return (input: unknown) => wsClient.mutation(pathParts.join('.'), input);
 				}
+				if (prop === 'notify') {
+					return (input: unknown) => wsClient.notify(pathParts.join('.'), input);
+				}
 				return createServerProxy([...pathParts, prop]);
 			}
 		});

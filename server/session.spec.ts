@@ -12,6 +12,8 @@ describe('Server-side Session', () => {
 		mockNetwork = {
 			sendToClient: vi.fn(),
 			broadcast: vi.fn(),
+			sendNotification: vi.fn(),
+			broadcastNotification: vi.fn(),
 			getConnectedClients: vi.fn(),
 			isClientConnected: vi.fn(),
 			isDeviceConnected: vi.fn(),
@@ -87,6 +89,29 @@ describe('Server-side Session', () => {
 				})
 			);
 			expect(result).toBe('mutation result');
+		});
+
+		it('should create a client proxy that can call notify procedures', () => {
+			const clientProxy = session.getClient('target-client-id');
+			(clientProxy as any).onUpdate.notify({ value: 42 });
+
+			expect(mockNetwork.sendNotification).toHaveBeenCalledWith('target-client-id', {
+				kind: 'notification',
+				path: 'onUpdate',
+				input: { value: 42 }
+			});
+			expect(mockNetwork.sendToClient).not.toHaveBeenCalled();
+		});
+
+		it('should handle notify as an intermediate path segment', () => {
+			const clientProxy = session.getClient('target-client-id');
+			(clientProxy as any).notify.list.notify('event');
+
+			expect(mockNetwork.sendNotification).toHaveBeenCalledWith('target-client-id', {
+				kind: 'notification',
+				path: 'notify.list',
+				input: 'event'
+			});
 		});
 
 		it('should handle nested router properties', async () => {
@@ -287,6 +312,18 @@ describe('Server-side Session', () => {
 				})
 			);
 			expect(results).toBe(mockResponses);
+		});
+
+		it('should create a broadcast proxy that can call notify procedures', () => {
+			const broadcastProxy = session.broadcast();
+			(broadcastProxy as any).onRoomStateUpdate.notify({ revision: 1 });
+
+			expect(mockNetwork.broadcastNotification).toHaveBeenCalledWith({
+				kind: 'notification',
+				path: 'onRoomStateUpdate',
+				input: { revision: 1 }
+			});
+			expect(mockNetwork.broadcast).not.toHaveBeenCalled();
 		});
 
 		it('should support multi-segment nested paths for broadcast mutation', async () => {

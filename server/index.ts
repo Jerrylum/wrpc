@@ -4,8 +4,10 @@ export {
 	type ProcedureType,
 	type QueryProcedure,
 	type MutationProcedure,
+	type NotifyProcedure,
 	type AnyQueryProcedure,
 	type AnyMutationProcedure,
+	type AnyNotifyProcedure,
 	type AnyProcedure
 } from './procedure.js';
 export { type RootTypes, type RootConfig, type CreateRootTypes, type AnyRootTypes } from './root-config.js';
