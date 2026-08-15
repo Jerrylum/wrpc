@@ -132,6 +132,22 @@ describe('WebSocket Handler', () => {
 			);
 		});
 
+		it('does not send a response after the socket has closed', async () => {
+			const request: WRPCRequest = {
+				kind: 'request',
+				id: 'test-request-closed',
+				type: 'query',
+				path: 'hello',
+				input: 'World'
+			};
+
+			mockWs.readyState = 3; // CLOSED
+
+			await expect(wsHandler.handleMessage(mockWs as any, JSON.stringify(request), {})).resolves.toBeUndefined();
+			expect(mockWs.send).not.toHaveBeenCalled();
+			expect(mockOptions.onError).not.toHaveBeenCalled();
+		});
+
 		it('should handle valid mutation request', async () => {
 			const request: WRPCRequest = {
 				kind: 'request',
