@@ -611,5 +611,26 @@ describe('WebSocketConnectionManager', () => {
 			expect(mockOptions.destroy).toHaveBeenCalled();
 			expect(connectionManager.getAllClientData()).toEqual([]);
 		});
+
+		it('is not running after destroy', async () => {
+			expect(connectionManager.isRunning()).toBe(true);
+			await connectionManager.destroy();
+			expect(connectionManager.isRunning()).toBe(false);
+		});
+
+		it('refuses a new connection after destroy', async () => {
+			const mockWs = new MockWebSocket();
+			mockWebSockets.set('client1', mockWs);
+			await connectionManager.addConnection(mockWs as unknown as WebSocket, 'room1', 'client1', 'device1', 'Device 1');
+
+			await connectionManager.destroy();
+
+			const nextWs = new MockWebSocket();
+			mockWebSockets.set('client2', nextWs);
+			await connectionManager.addConnection(nextWs as unknown as WebSocket, 'room2', 'client2', 'device2', 'Device 2');
+
+			expect(nextWs.close).toHaveBeenCalled();
+			expect(connectionManager.getAllClientData()).toEqual([]);
+		});
 	});
 });

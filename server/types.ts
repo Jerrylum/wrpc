@@ -187,4 +187,9 @@ export interface Network {
 	 * Destroy the network
 	 */
 	destroy(): Promise<void>;
+
+	/**
+	 * False after destroy() until initialize() loads again.
+	 */
+	isRunning(): boolean;
 }

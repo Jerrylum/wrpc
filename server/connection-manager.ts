@@ -298,7 +298,7 @@ export class WebSocketConnectionManager implements Network {
 	/**
 	 * Check if server is running
 	 */
-	private isRunning(): boolean {
+	isRunning(): boolean {
 		return this.isLoaded;
 	}
 
