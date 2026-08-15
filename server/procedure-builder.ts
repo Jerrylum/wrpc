@@ -1,4 +1,4 @@
-import type { InferParser, MaybePromise, Simplify } from './types.js';
+import type { InferParser, MaybePromise, Parseable, Simplify } from './types.js';
 import type { UnsetMarker } from './utils.js';
 import type {
 	AnyQueryProcedure,
@@ -12,7 +12,6 @@ import type {
 } from './procedure.js';
 import type { Session } from './session.js';
 import type { AnyRouter } from './router.js';
-import type { z } from 'zod';
 
 type IntersectIfDefined<TType, TWith> = TType extends UnsetMarker ? TWith : TWith extends UnsetMarker ? TType : Simplify<TType & TWith>;
 
@@ -20,8 +19,8 @@ type DefaultValue<TValue, TFallback> = TValue extends UnsetMarker ? TFallback : 
 
 type ProcedureBuilderDef<TMeta> = {
 	procedure: true;
-	inputs: z.ZodType<unknown>[];
-	output?: z.ZodType<unknown>;
+	inputs: Parseable[];
+	output?: Parseable;
 	meta?: TMeta;
 	resolver?: ProcedureBuilderResolver;
 	type?: ProcedureType;
@@ -59,11 +58,11 @@ type AnyProcedureBuilder = ProcedureBuilder<any, any, any, any, any>;
 export interface ProcedureBuilder<TMeta, TInput, TOutput, TContext, TServerRouter extends AnyRouter = AnyRouter> {
 	_def: ProcedureBuilderDef<TMeta>;
 
-	input<TSchema extends z.ZodType>(
+	input<TSchema extends Parseable>(
 		schema: TSchema
 	): ProcedureBuilder<TMeta, IntersectIfDefined<TInput, InferParser<TSchema>>, TOutput, TContext, TServerRouter>;
 
-	output<TSchema extends z.ZodType>(
+	output<TSchema extends Parseable>(
 		schema: TSchema
 	): ProcedureBuilder<TMeta, TInput, IntersectIfDefined<TOutput, InferParser<TSchema>>, TContext, TServerRouter>;
 

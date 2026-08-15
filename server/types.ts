@@ -1,4 +1,3 @@
-import type z from 'zod';
 import type { AnyProcedure, Procedure, ProcedureType } from './procedure.js';
 import type { AnyRouter, RouterRecord } from './router.js';
 import type { WRPCRequest, WRPCResponse, WRPCNotification } from './messages.js';
@@ -31,7 +30,12 @@ export type Dict<TType> = Record<string, TType | undefined>;
  */
 export type MaybePromise<TType> = Promise<TType> | TType;
 
-export type InferParser<T> = T extends z.ZodType<infer U> ? U : never;
+/** Runtime parser wrpc can call. Structural so a file:-linked wrpc does not pin a second Zod identity. */
+export type Parseable<T = unknown> = {
+	parse: (data: unknown) => T;
+};
+
+export type InferParser<T> = T extends { readonly _output: infer U } ? U : T extends Parseable<infer U> ? U : never;
 
 const _errorSymbol = Symbol();
 export type ErrorSymbol = typeof _errorSymbol;
