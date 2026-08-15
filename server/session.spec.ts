@@ -20,7 +20,8 @@ describe('Server-side Session', () => {
 			getAllClientData: vi.fn(),
 			getClientData: vi.fn(),
 			kickClient: vi.fn(),
-			destroy: vi.fn()
+			destroy: vi.fn(),
+			isRunning: vi.fn().mockReturnValue(true)
 		};
 
 		session = createServerSideSession(mockNetwork, 'test-room-id', 'test-client-id', 'test-device-id', 'Test Device');

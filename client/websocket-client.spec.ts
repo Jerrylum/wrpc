@@ -132,6 +132,26 @@ describe('WebsocketClient', () => {
 			wsClient.disconnect();
 		});
 
+		it('preserves existing wsUrl query params (e.g. auth) and does not validate roomId format', async () => {
+			const authed = new WebsocketClient(
+				{
+					...clientOptions,
+					wsUrl: 'ws://localhost:8080/ws?auth=abcdefghijkl',
+					roomId: 'not-a-uuid'
+				},
+				clientRouter
+			);
+			void authed.query('test', 'input');
+			await new Promise((resolve) => setTimeout(resolve, 10));
+
+			const connectedUrl = String(MockWebSocket.mock.calls.at(-1)?.[0]);
+			const parsed = new URL(connectedUrl);
+			expect(parsed.searchParams.get('auth')).toBe('abcdefghijkl');
+			expect(parsed.searchParams.get('roomId')).toBe('not-a-uuid');
+			expect(parsed.searchParams.get('action')).toBe('join');
+			authed.disconnect();
+		});
+
 		it('should handle connection without optional parameters', async () => {
 			const minimalOptions: ClientOptions<AnyRouter> = {
 				wsUrl: 'ws://localhost:8080/ws',

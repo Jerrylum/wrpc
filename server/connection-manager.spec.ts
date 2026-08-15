@@ -91,6 +91,16 @@ describe('WebSocketConnectionManager', () => {
 			expect(mockOptions.saveData).toHaveBeenCalled();
 		});
 
+		it('does not cap how many clients can be added to a room', async () => {
+			for (let i = 0; i < 32; i++) {
+				const id = `client-${i}`;
+				const mockWs = new MockWebSocket();
+				mockWebSockets.set(id, mockWs);
+				await connectionManager.addConnection(mockWs as unknown as WebSocket, 'room1', id, `device-${i}`, 'Device');
+			}
+			expect(connectionManager.getConnectedClients()).toHaveLength(32);
+		});
+
 		describe('room id handling', () => {
 			it('should throw on room id mismatch', async () => {
 				const mockWs = new MockWebSocket();
