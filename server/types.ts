@@ -183,9 +183,10 @@ export interface Network {
 	getClientData(clientId: string): Readonly<ClientData> | null;
 
 	/**
-	 * Kick a client
+	 * Kick a client. Closes the socket with ConnectionCloseCode.KICKED.
+	 * `reason` is sent to that client and defaults to "Client kicked".
 	 */
-	kickClient(clientId: string): Promise<void>;
+	kickClient(clientId: string, reason?: string): Promise<void>;
 
 	/**
 	 * Destroy the network

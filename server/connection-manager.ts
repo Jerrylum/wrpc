@@ -284,13 +284,13 @@ export class WebSocketConnectionManager implements Network {
 		return this.serverData.clients.find((c) => c.clientId === clientId) || null;
 	}
 
-	async kickClient(clientId: string) {
+	async kickClient(clientId: string, reason = 'Client kicked') {
 		if (!this.isRunning()) {
 			return; // Don't throw error during cleanup
 		}
 		const ws = this.opts.getWebSocket(clientId);
 		if (ws) {
-			ws.close(ConnectionCloseCode.KICKED, 'Client kicked');
+			ws.close(ConnectionCloseCode.KICKED, reason);
 		}
 		this.removeConnection(clientId);
 	}

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { ConnectionCloseCode } from '../client/index.js';
 import { WebSocketConnectionManager } from './connection-manager.js';
 import type { WebSocketHandlerOptions } from './websocket-handler.js';
 import type { AnyRouter } from './router.js';
@@ -128,14 +129,25 @@ describe('WebSocketConnectionManager', () => {
 		});
 
 		describe('kickClient', () => {
-			it('should close socket and remove client', async () => {
+			it('should close socket with the default kick reason and remove client', async () => {
 				const mockWs = new MockWebSocket();
 				mockWebSockets.set('clientZ', mockWs);
 				await connectionManager.addConnection(mockWs as unknown as WebSocket, 'room1', 'clientZ', 'deviceZ', 'Z');
 
 				await connectionManager.kickClient('clientZ');
 
-				expect(mockWs.close).toHaveBeenCalled();
+				expect(mockWs.close).toHaveBeenCalledWith(ConnectionCloseCode.KICKED, 'Client kicked');
+				expect(connectionManager.getClientData('clientZ')).toBeNull();
+			});
+
+			it('should close socket with the given reason and remove client', async () => {
+				const mockWs = new MockWebSocket();
+				mockWebSockets.set('clientZ', mockWs);
+				await connectionManager.addConnection(mockWs as unknown as WebSocket, 'room1', 'clientZ', 'deviceZ', 'Z');
+
+				await connectionManager.kickClient('clientZ', 'Left the room');
+
+				expect(mockWs.close).toHaveBeenCalledWith(ConnectionCloseCode.KICKED, 'Left the room');
 				expect(connectionManager.getClientData('clientZ')).toBeNull();
 			});
 		});
